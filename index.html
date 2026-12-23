@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pocket Weather | Your little sky</title>
+<link rel="stylesheet" href="sky.css"><script src="earth.js" defer></script><script src="sky.js" defer></script></head>
+<body>
+<div class="scenery" aria-hidden="true"><div id="dust"></div><div class="clouds"></div></div>
+<header><div class="brand"><img src="pip.svg" alt="">Pocket Weather</div>
+<nav><button id="pause" aria-label="Pause motion" title="Pause motion">II</button><button id="journal">&#9733; <span id="score">0</span> &nbsp; Sky log</button></nav></header><div class="collar"><div class="bell"></div></div>
+<main>
+<section class="console">
+<div class="kicker"><i></i> 4D POCKET &nbsp; / &nbsp; MOOD FORECAST</div>
+<h1>How's your <br>inner sky<span>?</span></h1>
+<p>Pick a mood. Watch your little Earth change, then catch a challenge in the sky.</p>
+<div id="moods" aria-label="Select your mood"></div>
+<div class="forecast"><img src="pip.svg" alt="Pip the cloud"><div><b id="weather"></b><div id="tip" aria-live="polite"></div></div></div>
+</section>
+<section class="world" aria-label="Interactive Earth">
+<canvas id="planet" width="680" height="680" tabindex="0" aria-label="Drag Earth or use left and right arrow keys to spin"></canvas>
+<svg class="orbit" viewBox="0 0 600 600" aria-hidden="true"><ellipse cx="300" cy="300" rx="294" ry="239" transform="rotate(-32 300 300)" fill="none" stroke="white" stroke-width="2" stroke-dasharray="6 9"/></svg>
+<div id="pins"></div>
+<div class="hint">&#8596; &nbsp;Drag to spin &nbsp; &middot; &nbsp; Tap a star</div>
+</section>
+<section class="quest"><div><small id="stage"></small><h2 id="title"></h2><p id="task" aria-live="polite"></p></div><button class="primary" id="start"></button></section>
+</main>
+<footer>POCKET WEATHER &nbsp; / &nbsp; 22ND CENTURY GADGET LAB <span>Made by Sneha V</span></footer>
+<dialog id="modal"><button class="close" aria-label="Close">&times;</button><div id="inside"></div></dialog>
+<div id="message" role="status"></div>
+</body></html>
