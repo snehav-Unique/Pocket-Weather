@@ -10,3 +10,6 @@ Open index.html in a modern browser. No packages, build command, backend or API 
 4. Use the pause control to stop motion. The initial setting respects reduced motion.
 
 The sky is an illustration of mood, not a live meteorological forecast. The continents are stylised. Completions stay in browser storage on this device and can disappear when you clear site data.
+
+## Butterfly Effect
+Earn a star to bring a butterfly and forests to Earth. The second brightens the seas and the third adds cities. Tap **See my Earth** after each challenge. Your sky log restores the changes on this device.

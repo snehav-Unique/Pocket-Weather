@@ -37,7 +37,14 @@ function paint(){
  let d=document.createElement('i');d.textContent=f[5];d.style.cssText='left:'+((i*37)%100)+'%;top:'+(m===3?-5:(i*i*17)%100)+'%;font-size:'+(9+i%13)+'px;animation-delay:-'+(i*.371)+'s';return d}));
  $('pins').replaceChildren(...f.slice(6).map((x,i)=>{
  const b=btn(x[0],()=>{q=i;choose()});const mark=document.createElement('em');mark.textContent=log[stamp+'/'+m+'/'+i]?'✓':'★';b.prepend(mark);return b}));
- $('score').textContent=Object.keys(log).length;choose()
+ const count=Object.keys(log).length;
+ $('score').textContent=count;
+ growWorld(count);
+ document.querySelector('.hint').textContent=count===0?'Drag to spin · Earn a star to grow forests':
+ count===1?'Forests grew! Next star: brighter seas':
+ count===2?'Seas glowing! Next star: tiny cities':
+ 'Butterfly Effect · '+count+' stars · Drag to spin';
+ choose()
 }
 function choose(){
  [...$('pins').children].forEach((b,i)=>b.setAttribute('aria-pressed',q===i));
@@ -71,8 +78,11 @@ $('start').onclick=()=>{
  action('I did it!  ★',()=>{
  log[id()]=x[1]+' · '+stamp;let saved=true;
  try{localStorage.setItem(key,JSON.stringify(log))}catch{saved=false}
- paint();show('A new star for you!',saved?'Your sky remembers today’s little win.':'Storage is unavailable. Your star lasts until you reload.');
- action('See my constellation',journal);
+ paint();
+ const reward=['','A butterfly arrived and forests sprouted across Earth!','The oceans turned bright turquoise!','Tiny cities appeared beside your forests!'][Object.keys(log).length] || 'Another star joined your constellation!';
+ show('The Butterfly Effect',reward+(saved?'':' Storage is unavailable. This change lasts until reload.'));
+ action('See my Earth',()=>dialog.close());
+ inside.append(btn('See my constellation',journal));
  const next=[0,1,2].find(i=>!log[stamp+'/'+m+'/'+i]);
  if(next!==undefined)inside.append(btn('Next challenge',()=>{q=next;choose();dialog.close()}))
  })

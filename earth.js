@@ -52,15 +52,72 @@ for(let i=0;i<base.length;i++){
  out[i*4+3]=255;
 }
 let angle=220,drag=null,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let stars=0;
+function growWorld(count){
+ stars=count;
+ draw();
+}
+// Project landmarks along with the moving texture. Hide the far hemisphere.
+function landscape(shift){
+ const time=lastFrame/1000;
+ function mark(lon,lat,render){
+  const a=(lon-shift/4)*Math.PI/180,b=lat*Math.PI/180;
+  const x=Math.sin(a)*Math.cos(b),z=Math.cos(a)*Math.cos(b);
+  const depth=.94*z+.341*Math.sin(b);
+  if(depth<.16)return;
+  ctx.save();ctx.translate(rad*(1+x),rad*(1-.94*Math.sin(b)+.341*z));
+  ctx.scale(depth**.55,depth**.55);ctx.strokeStyle='#103153';ctx.lineWidth=3;
+  render();ctx.restore();
+ }
+ function oval(x,y,w,h,color){
+  ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.stroke()
+ }
+ ctx.save();ctx.beginPath();ctx.arc(rad,rad,rad,0,Math.PI*2);ctx.clip();
+ const sites=[[76,22],[19,2],[-62,-7],[-104,47],[136,-24],[108,50]];
+ for(let n=0;n<sites.length;n++){
+  const [lon,lat]=sites[n];
+  mark(lon,lat,()=>{
+   for(let j=0;j<Math.min(3,stars);j++){
+    const x=[0,-18,18][j],y=j?5:0;
+    ctx.fillStyle='#804332';ctx.fillRect(x-3,y-20,6,24);
+    oval(x,y-26,13,18,j?'#96ee57':'#35d890')
+   }
+  });
+  if(stars>=3)mark(lon+12,lat+12,()=>{
+   for(let j=0;j<3;j++){
+    const x=j*14-22,h=[25,39,19][j];
+    ctx.fillStyle=['#ff9978','#fff6d0','#99edff'][j];
+    ctx.fillRect(x,-h,14,h);ctx.strokeRect(x,-h,14,h);
+    ctx.fillStyle='#123c73';for(let y=6;y<h-2;y+=9)ctx.fillRect(x+5,-y,5,4)
+   }
+  })
+ }
+ ctx.restore();
+ // Pip's butterfly stays visible as the globe turns.
+ const count=Math.min(6,1+Math.floor(stars/4));
+ for(let i=0;i<count;i++){
+  const phase=time*.83+i*6.28/count;
+  ctx.save();ctx.translate(240+122*Math.sin(phase),131+44*Math.cos(phase*2)+8*Math.sin(time*3));
+  ctx.rotate(.32*Math.cos(phase));ctx.scale(.55+.45*Math.abs(Math.cos(time*5)),1);
+  ctx.strokeStyle='#142957';ctx.lineWidth=3;
+  for(const d of [-1,1]){
+   ctx.save();ctx.scale(d,1);ctx.rotate(-.5);
+   oval(16,-6,14,19,i%2?'#ff92c3':'#ffb338');oval(7,12,11,10,'#ffe681');
+   ctx.restore()
+  }
+  oval(0,0,3,15,'#132949');ctx.restore()
+ }
+}
+let lastFrame=0;
 function draw(){
  const shift=(Math.round(angle)%1440+1440)%1440;
  for(let i=0;i<base.length;i++){
  const j=i*4;if(!out[j+3])continue;
  let k=base[i]+shift;if(k>=1440*(1+Math.floor(base[i]/1440)))k-=1440;k*=4;
  const b=light[i],r=rim[i];
- out[j]=src[k]*b+115*r;out[j+1]=src[k+1]*b+172*r;out[j+2]=src[k+2]*b+52+90*r;
+ out[j]=src[k]*b+115*r;out[j+1]=src[k+1]*b+172*r+(stars>=2 && src[k+2]>src[k+1]?48:0);out[j+2]=src[k+2]*b+52+90*r;
  }
- ctx.putImageData(frame,0,0)
+ ctx.putImageData(frame,0,0);if(stars)landscape(shift)
 }
 draw();
 canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)};
@@ -68,7 +125,7 @@ canvas.onpointermove=e=>{if(drag!==null){angle-=(e.clientX-drag)*1.6;drag=e.clie
 canvas.onlostpointercapture=()=>drag=null;
 canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();angle+=e.key==='ArrowLeft'?65:-65;draw()}};
 let last=0;
-function tick(ms){if(playing&&drag===null&&ms-last>45){angle+=Math.min(2,(ms-last)*.018);draw();last=ms}requestAnimationFrame(tick)}
+function tick(ms){if(playing&&drag===null&&ms-last>45){lastFrame=ms;angle+=Math.min(2,(ms-last)*.018);draw();last=ms}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 function syncMotion(){
  const b=document.querySelector('#pause');document.body.classList.toggle('stop',!playing);
